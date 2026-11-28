@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peluangin! Lab - Pembelajaran Interaktif Peluang SMP</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Nunito & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- KaTeX untuk rendering rumus matematika -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Canvas Confetti untuk perayaan kelulusan -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Konfigurasi Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Nunito"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            creamBg: '#FFFDF8',
+            lavenderBg: '#FAF9FE',
+            indigoPrimary: '#5B52E5',
+            indigoHover: '#4B42D6',
+            softPurple: '#F3E8FF',
+            softYellow: '#FEF3C7',
+            softPink: '#FCE7F3',
+            softMint: '#D1FAE5',
+            softOrange: '#FFEDD5',
+            softBlue: '#E0F2FE',
+            textDark: '#2E234E',
+          },
+          boxShadow: {
+            'login-card': '0 14px 40px -10px rgba(30, 27, 75, 0.08), 0 4px 14px -4px rgba(30, 27, 75, 0.04)',
+            'menu-card': '0 8px 20px -6px rgba(46, 35, 78, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="mode-login min-h-screen antialiased selection:bg-indigo-200 selection:text-indigo-950">
+
+  <!-- TOAST NOTIFIKASI RINGAN -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#2E234E] text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 no-print">
+    <span id="toastIcon">✨</span>
+    <span id="toastText">Pesan notifikasi</span>
+  </div>
+
+  <!-- =====================================================================
+       HALAMAN 1: LOGIN IDENTITAS (HALAMAN AWAL)
+  ====================================================================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center px-4 py-8 screen-enter">
+    <div class="w-full max-w-[540px] bg-white rounded-[28px] p-7 sm:p-10 shadow-login-card border border-slate-100/90">
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E3F7EC] text-[#1D7A4C] font-bold text-xs sm:text-[13px] mb-6">
+        <span class="w-2 h-2 rounded-full bg-[#229A5E]"></span>
+        <span>Matematika SMP</span>
+      </div>
+
+      <div class="flex items-center gap-4 sm:gap-5 mb-7">
+        <div class="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-full bg-[#EAE4FA] flex items-center justify-center shrink-0 shadow-inner">
+          <svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-[70px] sm:h-[70px]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Maskot Pelu">
+            <line x1="50" y1="24" x2="50" y2="10" stroke="#4F5D95" stroke-width="3" stroke-linecap="round" />
+            <circle cx="50" cy="9" r="4.5" fill="#7DD3FC" stroke="#4F5D95" stroke-width="2.5" />
+            <path d="M28 42C28 31 37 24 50 24C63 24 72 31 72 42V67C72 79 62 87 50 87C38 87 28 79 28 67V42Z" fill="#FFFFFF" stroke="#2E234E" stroke-width="3" />
+            <path d="M29 36L25 27L36 31" fill="#E2E8F0" stroke="#2E234E" stroke-width="2.8" stroke-linejoin="round" />
+            <path d="M71 36L75 27L64 31" fill="#E2E8F0" stroke="#2E234E" stroke-width="2.8" stroke-linejoin="round" />
+            <path d="M28 53C23 56 22 65 28 70" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round" />
+            <path d="M72 53C77 56 78 65 72 70" stroke="#2E234E" stroke-width="2.8" stroke-linecap="round" />
+            <circle cx="40" cy="48" r="10.5" fill="#F8FAFC" stroke="#2E234E" stroke-width="3" />
+            <circle cx="60" cy="48" r="10.5" fill="#F8FAFC" stroke="#2E234E" stroke-width="3" />
+            <line x1="50.5" y1="48" x2="49.5" y2="48" stroke="#2E234E" stroke-width="3.2" />
+            <circle cx="40.5" cy="48" r="3.5" fill="#2E234E" />
+            <circle cx="59.5" cy="48" r="3.5" fill="#2E234E" />
+            <circle cx="41.8" cy="46.6" r="1.2" fill="#FFFFFF" />
+            <circle cx="60.8" cy="46.6" r="1.2" fill="#FFFFFF" />
+            <ellipse cx="33" cy="57" rx="3.5" ry="2.2" fill="#FDA4AF" />
+            <ellipse cx="67" cy="57" rx="3.5" ry="2.2" fill="#FDA4AF" />
+            <path d="M46.5 54L50 60L53.5 54H46.5Z" fill="#FBBF24" stroke="#2E234E" stroke-width="2.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="font-display font-black text-3xl sm:text-[38px] text-[#1E1B2E] tracking-tight leading-tight">
+            Peluangin!
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-[15px] leading-snug mt-1">
+            Halo! Aku <strong class="text-[#2E234E] font-bold">Pelu</strong>. Isi identitasmu dulu sebelum mulai belajar peluang.
+          </p>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+        <div>
+          <label for="inputNama" class="block text-sm font-bold text-[#1E1B2E] mb-2">
+            Nama Lengkap
+          </label>
+          <input
+            id="inputNama"
+            type="text"
+            required
+            maxlength="45"
+            placeholder="Huang Renjun"
+            class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 focus:border-[#5B52E5] focus:ring-4 focus:ring-[#5B52E5]/15 outline-none text-slate-800 font-medium text-[15px] transition placeholder:text-slate-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputJenjang" class="block text-sm font-bold text-[#1E1B2E] mb-2">
+              Jenjang Kelas
+            </label>
+            <div class="relative">
+              <select
+                id="inputJenjang"
+                class="w-full appearance-none px-4 py-3.5 rounded-2xl bg-white border border-slate-300 focus:border-[#5B52E5] focus:ring-4 focus:ring-[#5B52E5]/15 outline-none text-slate-800 font-medium text-[15px] transition pr-10 cursor-pointer"
+              >
+                <option value="Kelas 8 SMP" selected>Kelas 8 SMP</option>
+                <option value="Kelas 7 SMP">Kelas 7 SMP</option>
+                <option value="Kelas 9 SMP">Kelas 9 SMP</option>
+              </select>
+              <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 text-xs">
+                ▼
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label for="inputKelas" class="block text-sm font-bold text-[#1E1B2E] mb-2">
+              Kelas
+            </label>
+            <input
+              id="inputKelas"
+              type="text"
+              required
+              maxlength="12"
+              placeholder="8A"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white border border-slate-300 focus:border-[#5B52E5] focus:ring-4 focus:ring-[#5B52E5]/15 outline-none text-slate-800 font-medium text-[15px] transition placeholder:text-slate-400"
+            />
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl bg-[#5B52E5] hover:bg-[#4B42D6] text-white font-bold text-base shadow-lg shadow-[#5B52E5]/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Masuk ke Menu Utama</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       HALAMAN 2: MENU PEMBELAJARAN UTAMA
+  ====================================================================== -->
+  <section id="view-menu" class="hidden min-h-screen px-5 sm:px-8 lg:px-12 py-8 sm:py-10 max-w-[1360px] mx-auto screen-enter no-print">
+
+    <header class="flex flex-wrap items-start justify-between gap-4 mb-8">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5 mb-2">
+          <button
+            type="button"
+            onclick="logoutToLogin()"
+            title="Kembali ke Halaman Awal / Identitas"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 border border-purple-200/80 shadow-sm text-xs font-bold text-[#2E234E] hover:text-[#5B52E5] transition active:scale-95"
+          >
+            <span>← Halaman Awal</span>
+          </button>
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-[#6B46C1]">
+            MULAI PETUALANGANMU • PELUANGIN! LAB
+          </span>
+        </div>
+        <h1 class="font-display font-black text-3xl sm:text-[38px] text-[#2E234E] tracking-tight leading-tight">
+          Menu Pembelajaran
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Halo, <strong id="menuStudentGreeting" class="text-[#2E234E]">Siswa</strong> (<span id="menuStudentClassTag">Kelas 8 SMP • 8A</span>) — pilih kartu di bawah untuk mulai belajar!
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onclick="toggleSound()"
+          id="soundBtn"
+          title="Aktifkan/Matikan Musik & Efek Suara"
+          class="px-3 py-2 rounded-2xl bg-white hover:bg-purple-50 border border-purple-100 shadow-sm text-xs sm:text-sm font-bold text-[#2E234E] flex items-center gap-1.5 transition"
+        >
+          <span id="soundIcon">🔇</span>
+          <span id="soundText" class="hidden md:inline">Suara</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 bg-amber-50 px-3 py-2 rounded-2xl border border-amber-200/80 font-display font-extrabold text-xs sm:text-sm text-amber-800">
+          <span>🪙</span>
+          <span id="coinLabel">0</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="showStarStatus()"
+          title="Lihat Poin Bintangmu"
+          class="group flex items-center gap-2 bg-white/90 hover:bg-amber-50 px-3 py-1.5 rounded-2xl border border-amber-200/80 shadow-sm transition active:scale-95"
+        >
+          <span id="starPointsLabel" class="font-display font-extrabold text-sm text-amber-700">0 ★</span>
+          <svg viewBox="0 0 48 48" class="w-8 h-8 sm:w-9 sm:h-9 group-hover:rotate-12 transition-transform" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4L29.6 15.8L42.5 17.5L33.1 26.5L35.4 39.3L24 33.1L12.6 39.3L14.9 26.5L5.5 17.5L18.4 15.8L24 4Z" fill="#FACC15" stroke="#EAB308" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="20.5" cy="22" r="1.6" fill="#713F12" />
+            <circle cx="27.5" cy="22" r="1.6" fill="#713F12" />
+            <path d="M21.5 26C22.5 27.3 25.5 27.3 26.5 26" stroke="#713F12" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- GRID 4 KOLOM x 2 BARIS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+
+      <!-- KARTU 1: MATERI -->
+      <article
+        onclick="openModule('materi')"
+        class="peluang-menu-card bg-[#F3E8FF] border border-[#E9D5FF] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <path d="M6 9.5C6 8.4 6.9 7.5 8 7.5H15C16.7 7.5 18 8.8 18 10.5V27.5C18 26.4 17.1 25.5 16 25.5H8C6.9 25.5 6 24.6 6 23.5V9.5Z" fill="#A7F3D0" stroke="#059669" stroke-width="2" />
+              <path d="M30 9.5C30 8.4 29.1 7.5 28 7.5H21C19.3 7.5 18 8.8 18 10.5V27.5C18 26.4 18.9 25.5 20 25.5H28C29.1 25.5 30 24.6 30 23.5V9.5Z" fill="#ECFDF5" stroke="#059669" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E]">Materi</h2>
+            <span id="menuBadgeMateri" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-[#6B21A8]">0/4 Cek</span>
+          </div>
+          <p class="text-xs sm:text-[13.5px] text-[#4C1D95]/90 leading-relaxed font-medium">
+            Eksperimen acak, ruang sampel, peluang teoritik & empirik, serta komplemen.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#6B21A8]">
+            <span>Pelajari</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 2: PRETEST -->
+      <article
+        onclick="openModule('pretest')"
+        class="peluang-menu-card bg-[#FEF3C7] border border-[#FDE68A] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <rect x="8" y="6" width="16" height="22" rx="3" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8" />
+              <line x1="12" y1="12" x2="20" y2="12" stroke="#64748B" stroke-width="2" stroke-linecap="round" />
+              <line x1="12" y1="16.5" x2="18" y2="16.5" stroke="#64748B" stroke-width="2" stroke-linecap="round" />
+              <path d="M21 24L27.5 17.5L30.5 20.5L24 27H21V24Z" fill="#F97316" stroke="#C2410C" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E]">Pretest</h2>
+            <span id="menuBadgePretest" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-[#92400E]">Belum Tes</span>
+          </div>
+          <p class="text-xs sm:text-[13.5px] text-[#78350F]/90 leading-relaxed font-medium">
+            Ukur pemahaman awalmu lewat soal acak & analisis topik yang perlu diperkuat.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#92400E]">
+            <span>Mulai</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 3: LATIHAN -->
+      <article
+        onclick="openModule('latihan')"
+        class="peluang-menu-card bg-[#FCE7F3] border border-[#FBCFE8] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <path d="M9 27L10.5 21.5L23.5 8.5C24.6 7.4 26.4 7.4 27.5 8.5L28.5 9.5C29.6 10.6 29.6 12.4 28.5 13.5L15.5 26.5L9 27Z" fill="#FB923C" stroke="#C2410C" stroke-width="2" stroke-linejoin="round" />
+              <path d="M21.5 10.5L26.5 15.5" stroke="#FED7AA" stroke-width="2.2" />
+            </svg>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E]">Latihan</h2>
+            <span id="menuBadgeLatihan" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-[#9D174D]">0/9 Soal</span>
+          </div>
+          <p class="text-xs sm:text-[13.5px] text-[#831843]/90 leading-relaxed font-medium">
+            Latihan level Mudah, Sedang, dan Sulit dengan petunjuk & pembahasan langkah.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#9D174D]">
+            <span>Berlatih</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 4: POSTTEST -->
+      <article
+        onclick="openModule('posttest')"
+        class="peluang-menu-card bg-[#D1FAE5] border border-[#A7F3D0] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <path d="M12 8H24V16C24 19.3 21.3 22 18 22C14.7 22 12 19.3 12 16V8Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
+              <path d="M12 10H8C8 14 9.5 16 12 16" stroke="#CA8A04" stroke-width="2" stroke-linecap="round" />
+              <path d="M24 10H28C28 14 26.5 16 24 16" stroke="#CA8A04" stroke-width="2" stroke-linecap="round" />
+              <line x1="18" y1="22" x2="18" y2="27" stroke="#CA8A04" stroke-width="2.5" />
+              <rect x="12" y="27" width="12" height="3.5" rx="1.5" fill="#78350F" />
+            </svg>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E]">Posttest</h2>
+            <span id="menuBadgePosttest" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-[#065F46]">Belum Tes</span>
+          </div>
+          <p class="text-xs sm:text-[13.5px] text-[#064E3B]/90 leading-relaxed font-medium">
+            Evaluasi akhir dengan perbandingan skor Pretest & sertifikat kelulusan cetak.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#047857]">
+            <span>Mulai</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 5: SIMULASI PELUANG -->
+      <article
+        onclick="openModule('simulasi')"
+        class="peluang-menu-card bg-[#FFEDD5] border border-[#FED7AA] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <rect x="8" y="8" width="20" height="20" rx="4" fill="#FFF7ED" stroke="#EA580C" stroke-width="2" />
+              <line x1="8" y1="14" x2="28" y2="14" stroke="#EA580C" stroke-width="1.8" />
+              <line x1="8" y1="21" x2="28" y2="21" stroke="#EA580C" stroke-width="1.8" />
+              <circle cx="14" cy="14" r="2.2" fill="#3B82F6" />
+              <circle cx="21" cy="14" r="2.2" fill="#EF4444" />
+              <circle cx="16" cy="21" r="2.2" fill="#10B981" />
+              <circle cx="23" cy="21" r="2.2" fill="#F59E0B" />
+            </svg>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E] mb-2">
+            Simulasi Peluang
+          </h2>
+          <p class="text-xs sm:text-[13.5px] text-[#9A3412]/90 leading-relaxed font-medium">
+            1 koin, 2 koin, 1 dadu, jumlah 2 dadu, & kantong bola dengan target teoritik.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#C2410C]">
+            <span>Coba Sekarang</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 6: EVALUASI -->
+      <article
+        onclick="openModule('evaluasi')"
+        class="peluang-menu-card bg-[#E0F2FE] border border-[#BAE6FD] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <rect x="8" y="16" width="5" height="12" rx="1.5" fill="#38BDF8" />
+              <rect x="15.5" y="10" width="5" height="18" rx="1.5" fill="#818CF8" />
+              <rect x="23" y="13" width="5" height="15" rx="1.5" fill="#34D399" />
+              <line x1="6" y1="28" x2="30" y2="28" stroke="#64748B" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E] mb-2">
+            Evaluasi
+          </h2>
+          <p class="text-xs sm:text-[13.5px] text-[#075985]/90 leading-relaxed font-medium">
+            Lihat rekap nilai, grafik perkembangan, bintang, koin, & sertifikatmu.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#0284C7]">
+            <span>Lihat Evaluasi</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 7: GAME: MISI PELUANG (IKON GAMEPAD) -->
+      <article
+        onclick="openModule('game')"
+        class="peluang-menu-card bg-[#FEF3C7] border border-[#FDE68A] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="10" width="26" height="16" rx="8" fill="#6366F1" stroke="#4F46E5" stroke-width="2" />
+              <rect x="10" y="16" width="6" height="2" rx="1" fill="#FFFFFF" />
+              <rect x="12" y="14" width="2" height="6" rx="1" fill="#FFFFFF" />
+              <circle cx="23" cy="15" r="1.3" fill="#F43F5E" />
+              <circle cx="26" cy="18" r="1.3" fill="#10B981" />
+              <circle cx="20" cy="18" r="1.3" fill="#F59E0B" />
+              <circle cx="23" cy="21" r="1.3" fill="#60A5FA" />
+            </svg>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E] leading-snug">
+              Game: Misi Peluang
+            </h2>
+            <span id="menuBadgeGame" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/90 text-[#92400E]">0 Koin</span>
+          </div>
+          <p class="text-xs sm:text-[13.5px] text-[#78350F]/90 leading-relaxed font-medium">
+            Buka kotak misteri berpeluang tertinggi, kumpulkan koin & bintang!
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#B45309]">
+            <span>Mainkan Game</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+      <!-- KARTU 8: ASISTEN BELAJAR PELU -->
+      <article
+        onclick="openModule('asisten')"
+        class="peluang-menu-card bg-[#F3E8FF] border border-[#E9D5FF] p-6 sm:p-7 min-h-[260px] sm:min-h-[290px] flex flex-col justify-between shadow-menu-card"
+      >
+        <div>
+          <div class="w-14 h-14 rounded-2xl bg-white/95 flex items-center justify-center shadow-sm mb-6">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <line x1="18" y1="8" x2="18" y2="4.5" stroke="#6366F1" stroke-width="2" stroke-linecap="round" />
+              <circle cx="18" cy="4" r="2" fill="#EC4899" />
+              <rect x="8" y="9" width="20" height="16" rx="6" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2" />
+              <rect x="11" y="13" width="14" height="7" rx="3.5" fill="#1E1B4B" />
+              <circle cx="15" cy="16.5" r="1.5" fill="#38BDF8" />
+              <circle cx="21" cy="16.5" r="1.5" fill="#38BDF8" />
+              <path d="M13 28H23" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="font-display font-extrabold text-xl sm:text-[22px] text-[#2E234E] leading-snug mb-2">
+            Asisten Belajar Pelu
+          </h2>
+          <p class="text-xs sm:text-[13.5px] text-[#4C1D95]/90 leading-relaxed font-medium">
+            Panduan bertahap dari Pelu & tanya jawab interaktif seputar peluang.
+          </p>
+        </div>
+        <div class="pt-5">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-[13.5px] text-[#6B21A8]">
+            <span>Mulai Belajar</span>
+            <span>→</span>
+          </span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       HALAMAN 3: KONTAINER SUB-MODUL INTERAKTIF
+  ====================================================================== -->
+  <section id="view-module" class="hidden min-h-screen px-4 sm:px-8 py-7 max-w-5xl mx-auto screen-enter">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
+      <button
+        type="button"
+        onclick="backToMenu()"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50 text-[#2E234E] font-bold text-xs sm:text-sm border border-purple-200/80 shadow-sm transition active:scale-95"
+      >
+        <span>← Kembali ke Menu Pembelajaran</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="toggleSound()"
+          class="px-3 py-2 rounded-2xl bg-white border border-purple-100 text-xs font-bold text-[#2E234E] shadow-sm"
+        >
+          <span class="sound-sync-icon">🔇</span>
+        </button>
+        <div class="px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200 font-display font-extrabold text-xs sm:text-sm text-amber-800">
+          🪙 <span id="moduleCoinCount">0</span>
+        </div>
+        <div class="px-3.5 py-2 rounded-2xl bg-amber-100/90 border border-amber-200 font-display font-extrabold text-xs sm:text-sm text-amber-900">
+          <span id="moduleStarCount">0 ★</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="moduleContentContainer"></div>
+  </section>
+
+  <script src="pelu/pelu-data.js"></script>
+  <script src="pelu/pelu-chat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
