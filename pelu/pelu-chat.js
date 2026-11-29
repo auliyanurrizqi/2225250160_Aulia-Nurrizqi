@@ -206,7 +206,94 @@ function revealNextPeluStep() {
   renderAsistenModule(document.getElementById("moduleContentContainer"));
 }
 
+
 async function submitPeluMessage(promptText) {
+  if (!promptText || assistantState.isTyping) return;
+
+  // Ambil riwayat percakapan sebelum pertanyaan baru
+  const history = assistantState.messages
+    .slice(-8)
+    .map(message => ({
+      role: message.role === "user" ? "user" : "assistant",
+      content: String(message.text)
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .slice(0, 2000)
+    }));
+
+  assistantState.messages.push({
+    role: "user",
+    text: promptText,
+    time: formatNowTime()
+  });
+
+  assistantState.isTyping = true;
+
+  renderAsistenModule(
+    document.getElementById("moduleContentContainer")
+  );
+
+  try {
+    const response = await fetch("/api/pelu-tutor", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        studentMessage: promptText,
+        history: history,
+        requestedHintTier: 1,
+        topicContext:
+          "Pembelajaran peluang SMP kelas 8. Nama siswa: " +
+          (state.student.name || "Siswa") +
+          ". Jenjang: " +
+          (state.student.level || "Kelas 8 SMP") +
+          ". Kelas: " +
+          (state.student.className || "")
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Pelu gagal menjawab pertanyaan."
+      );
+    }
+
+    if (!data.reply) {
+      throw new Error("Jawaban Pelu kosong.");
+    }
+
+    assistantState.messages.push({
+      role: "assistant",
+      text: escapeHtmlText(data.reply).replace(/\n/g, "<br>"),
+      time: formatNowTime()
+    });
+
+    addStars(2);
+
+  } catch (error) {
+    console.error("Pelu Error:", error);
+
+    assistantState.messages.push({
+      role: "assistant",
+      text: escapeHtmlText(
+        error.message ||
+        "Maaf, Pelu sedang mengalami gangguan. Coba lagi ya!"
+      ),
+      time: formatNowTime()
+    });
+
+  } finally {
+    assistantState.isTyping = false;
+
+    renderAsistenModule(
+      document.getElementById("moduleContentContainer")
+    );
+  }
+}
+ {
   if (!promptText || assistantState.isTyping) return;
 
   assistantState.messages.push({
