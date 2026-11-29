@@ -276,59 +276,7 @@ async function submitPeluMessage(promptText) {
     );
   }
 }
- {
-  if (!promptText || assistantState.isTyping) return;
 
-  assistantState.messages.push({
-    role: "user",
-    text: promptText,
-    time: formatNowTime()
-  });
-  assistantState.isTyping = true;
-  renderAsistenModule(document.getElementById("moduleContentContainer"));
-
-  const apiKey = getGeminiApiKey();
-  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const historyContents = assistantState.messages.slice(-8).map(m => ({
-    role: m.role === "user" ? "user" : "model",
-    parts: [{ text: m.text.replace(/<[^>]+>/g, "") }]
-  }));
-
-  const payload = {
-    contents: historyContents,
-    systemInstruction: {
-      parts: [{
-        text: `Kamu adalah Pelu, asisten chatbot yang ramah, jelas, dan membantu dalam bahasa Indonesia untuk pengguna bernama ${state.student.name || "Siswa"} (${state.student.level || "Kelas 8 SMP"} • ${state.student.className || ""}). Jawab semua pertanyaan pengguna dengan jelas, terstruktur, dan mudah dipahami—baik materi Peluang/Matematika maupun pertanyaan umum lainnya.`
-      }]
-    }
-  };
-
-  let replyHtml = "";
-  try {
-    if (!apiKey) throw new Error("No API key");
-    const res = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    replyHtml = aiText
-      ? aiText.replace(/\n/g, "<br>")
-      : localPeluFallback(promptText, state.student);
-  } catch (_) {
-    replyHtml = localPeluFallback(promptText, state.student);
-  }
-
-  assistantState.isTyping = false;
-  assistantState.messages.push({
-    role: "assistant",
-    text: replyHtml,
-    time: formatNowTime()
-  });
-  addStars(2);
-  renderAsistenModule(document.getElementById("moduleContentContainer"));
-}
 
 async function handlePeluQuestion(e) {
   e.preventDefault();
