@@ -19,7 +19,6 @@ function ensureAssistantGreeting() {
 function renderAsistenModule(container) {
   ensureAssistantGreeting();
   const c = PELU_CASES[assistantState.caseIdx];
-  const savedKey = getGeminiApiKey();
 
   container.innerHTML = `
     <div class="bg-white rounded-[28px] p-6 sm:p-9 shadow-login-card border border-purple-200 space-y-6">
@@ -43,27 +42,11 @@ function renderAsistenModule(container) {
         </button>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-[#F8F7FC] border border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="text-xs text-slate-600">
-          <strong class="text-[#2E234E]">🔑 Gemini API Key (Opsional):</strong> ${savedKey ? "Aktif di browser ini" : "Kosong (otomatis pakai mesin jawab lokal)"}
-        </div>
-        <div class="flex gap-2">
-          <input
-            id="peluApiKeyInput"
-            type="password"
-            value="${escapeHtmlText(savedKey)}"
-            placeholder="Tempel API Key di sini..."
-            class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 outline-none focus:border-[#5B52E5]"
-          />
-          <button
-            type="button"
-            onclick="saveGeminiApiKeyFromUI()"
-            class="px-3.5 py-1.5 rounded-xl bg-[#5B52E5] hover:bg-[#4B42D6] text-white font-bold text-xs"
-          >
-            Simpan
-          </button>
-        </div>
-      </div>
+     
+<div class="p-3 rounded-2xl bg-purple-50 border border-purple-100 text-xs text-purple-700">
+  🦉 Pelu siap membantu! Tanyakan apa saja tentang matematika dan peluang.
+</div>
+
 
       <div class="rounded-3xl bg-[#FAF9FE] border border-purple-200/80 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap gap-1.5">
