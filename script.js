@@ -866,21 +866,21 @@ const LATIHAN_BANK = {
   mudah: [
     {
       id: "m1",
-      q: "Sebuah koin dilempar sekali. Tentukan peluang teoritik munculnya sisi Angka (tulis 0.5 atau 1/2).",
+      q: "Sebuah koin dilempar sekali. Tentukan peluang teoritik munculnya sisi Angka!",
       hint: "Koin memiliki 2 sisi (Angka dan Gambar), sehingga n(S) = 2 dan n(Angka) = 1.",
       accepted: ["0.5", "0,5", "1/2"],
       exp: "$n(S) = 2$ dan $n(\\text{Angka}) = 1$, maka $P(\\text{Angka}) = \\frac{1}{2} = 0,5$."
     },
     {
       id: "m2",
-      q: "Sebuah dadu 6 sisi dilempar sekali. Peluang muncul mata dadu bilangan ganjil adalah... (tulis 1/2)",
+      q: "Sebuah dadu 6 sisi dilempar sekali. Peluang muncul mata dadu bilangan ganjil adalah... ",
       hint: "Bilangan ganjil pada dadu adalah {1, 3, 5} (3 angka dari 6).",
       accepted: ["1/2", "3/6", "0.5", "0,5"],
       exp: "Kejadian ganjil $= \\{1, 3, 5\\}$ dengan $n(A) = 3$ dan $n(S) = 6$, sehingga $P(A) = \\frac{3}{6} = \\frac{1}{2}$."
     },
     {
       id: "m3",
-      q: "Peluang besok hujan adalah $0,25$. Berapakah peluang besok <strong>tidak hujan</strong>? (tulis 0.75)",
+      q: "Peluang besok hujan adalah $0,25$. Berapakah peluang besok <strong>tidak hujan</strong>? ",
       hint: "Gunakan rumus komplemen: 1 - 0,25.",
       accepted: ["0.75", "0,75", "3/4"],
       exp: "$P(\\text{Tidak Hujan}) = 1 - 0,25 = 0,75$."
@@ -889,21 +889,21 @@ const LATIHAN_BANK = {
   sedang: [
     {
       id: "s1",
-      q: "Dua koin dilempar bersamaan sekali. Peluang muncul paling sedikit satu sisi Gambar adalah... (tulis 3/4)",
+      q: "Dua koin dilempar bersamaan sekali. Peluang muncul paling sedikit satu sisi Gambar adalah... ",
       hint: "Ruang sampel 2 koin ada 4: {AA, AG, GA, GG}. Yang memuat minimal 1 Gambar ada 3.",
       accepted: ["3/4", "0.75", "0,75"],
       exp: "$S = \\{(A,A), (A,G), (G,A), (G,G)\\}$ ($n(S)=4$). Minimal $1$ Gambar ada $3$ kejadian, jadi $P = \\frac{3}{4}$."
     },
     {
       id: "s2",
-      q: "Kotak berisi $4$ bola merah, $5$ biru, dan $3$ putih. Diambil $1$ bola acak. Peluang terambil bola <strong>bukan merah</strong> adalah... (tulis 2/3)",
+      q: "Kotak berisi $4$ bola merah, $5$ biru, dan $3$ putih. Diambil $1$ bola acak. Peluang terambil bola <strong>bukan merah</strong> adalah... ",
       hint: "Total bola = 12. Bola bukan merah = 5 + 3 = 8 bola.",
       accepted: ["2/3", "8/12"],
       exp: "Bola bukan merah $= 5 + 3 = 8$ dari $12$ bola, sehingga $\\frac{8}{12} = \\frac{2}{3}$."
     },
     {
       id: "s3",
-      q: "Paku payung dilempar $200$ kali, ujung ke atas muncul $130$ kali. Peluang empirik ujung ke <strong>bawah</strong> adalah... (tulis 0.35)",
+      q: "Paku payung dilempar $200$ kali, ujung ke atas muncul $130$ kali. Peluang empirik ujung ke <strong>bawah</strong> adalah... ",
       hint: "Frekuensi ke bawah = 200 - 130 = 70 kali, lalu bagi dengan 200.",
       accepted: ["0.35", "0,35", "70/200", "7/20"],
       exp: "Frekuensi ke bawah $= 200 - 130 = 70$, maka $f_r = \\frac{70}{200} = 0,35$."
@@ -912,21 +912,21 @@ const LATIHAN_BANK = {
   sulit: [
     {
       id: "h1",
-      q: "Dua dadu 6 sisi dilempar sekali. Peluang jumlah mata dadu <strong>lebih dari 9</strong> adalah... (tulis 1/6)",
+      q: "Dua dadu 6 sisi dilempar sekali. Peluang jumlah mata dadu <strong>lebih dari 9</strong> adalah... ",
       hint: "Jumlah > 9 berarti 10, 11, atau 12: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) -> ada 6 dari 36.",
       accepted: ["1/6", "6/36"],
       exp: "Ada $6$ pasangan berjumlah $>9$ dari $36$ titik sampel, jadi $\\frac{6}{36} = \\frac{1}{6}$."
     },
     {
       id: "h2",
-      q: "Dari $52$ kartu bridge diambil $1$ kartu acak. Peluang terambil kartu <strong>bukan As</strong> adalah... (tulis 12/13)",
+      q: "Dari $52$ kartu bridge diambil $1$ kartu acak. Peluang terambil kartu <strong>bukan As</strong> adalah... ",
       hint: "Ada 4 kartu As dari 52 kartu, sehingga peluang As = 4/52 = 1/13. Kurangkan dari 1.",
       accepted: ["12/13", "48/52"],
       exp: "$P(\\text{Bukan As}) = 1 - \\frac{4}{52} = 1 - \\frac{1}{13} = \\frac{12}{13}$."
     },
     {
       id: "h3",
-      q: "Satu huruf dipilih acak dari kata <strong>MATEMATIKA</strong>. Peluang terpilih huruf vokal adalah... (tulis 1/2)",
+      q: "Satu huruf dipilih acak dari kata <strong>MATEMATIKA</strong>. Peluang terpilih huruf vokal adalah... ",
       hint: "Total huruf = 10. Huruf vokal (A, E, A, I, A) = 5 huruf.",
       accepted: ["1/2", "5/10", "0.5", "0,5"],
       exp: "Ada $5$ huruf vokal dari $10$ huruf pada kata MATEMATIKA, jadi $\\frac{5}{10} = \\frac{1}{2}$."
