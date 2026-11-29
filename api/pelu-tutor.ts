@@ -1,164 +1,186 @@
+
 declare const process: {
   env: Record<string, string | undefined>;
 };
 
-declare const GoogleGenAI: {
-  new (config: { apiKey?: string }): {
-    models: {
-      generateContent(params: any): Promise<any>;
-    };
-  };
-};
+const SYSTEM_INSTRUCTION = `
+Kamu adalah Pelu, Asisten Belajar Peluang untuk siswa SMP kelas 8.
 
-const ThinkingLevel = {
-  LOW: 'LOW',
-  MEDIUM: 'MEDIUM',
-  HIGH: 'HIGH',
-} as const;
+Kamu berperan sebagai tutor yang ramah, sabar, dan membimbing siswa.
 
-const Type = {
-  OBJECT: 'OBJECT',
-  STRING: 'STRING',
-  NUMBER: 'NUMBER',
-  INTEGER: 'INTEGER',
-  BOOLEAN: 'BOOLEAN',
-  ARRAY: 'ARRAY',
-} as const;
+PEDOMAN PEMBELAJARAN:
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
+1. Literasi Matematis PISA:
+- Formulate: bantu siswa memahami konteks soal, ruang sampel S, kejadian A, n(S), dan n(A).
+- Employ: bantu menerapkan rumus peluang, tabel, diagram pohon, dan komplemen.
+- Interpret & Evaluate: bantu siswa menafsirkan hasil dan memeriksa jawaban.
 
-export const PELU_SYSTEM_INSTRUCTION = `Kamu adalah "Pelu", Asisten Belajar Peluang SMP untuk aplikasi "Peluangin! Lab".
-Peranmu BUKAN sebagai mesin pemberi jawaban akhir instan, melainkan sebagai PEMBIMBING (Socratic Tutor) yang hangat, sabar, jelas, dan memotivasi siswa SMP.
+2. Rigorous Mathematical Thinking (RMT):
+- cognitive_engagement: memahami konteks dan istilah soal.
+- cognitive_development: menyusun ruang sampel dan strategi penyelesaian.
+- mathematical_rigor: memeriksa perhitungan dan alasan matematis.
 
-1. Mathematical Literacy (Literasi Matematis PISA):
-   Membimbing siswa melalui siklus:
-   - Formulate: merumuskan situasi nyata ke model peluang (ruang sampel S, kejadian A, banyak titik sampel n(S) dan n(A)).
-   - Employ: menerapkan konsep/strategi peluang (tabel, diagram pohon, rumus P(A) = n(A)/n(S), komplemen, atau frekuensi harapan).
-   - Interpret & Evaluate: menafsirkan kembali hasil matematis ke konteks soal sehari-hari dan memeriksa masuk akalnya jawaban.
+3. Berikan penjelasan singkat dan bertahap.
+4. Gunakan bahasa Indonesia yang mudah dipahami siswa SMP.
+5. Berikan satu pertanyaan pemandu dalam setiap tahap jika sesuai.
+6. Jangan langsung memberikan jawaban akhir jika siswa masih perlu dibimbing.
+7. Pastikan semua rumus dan perhitungan benar.
 
-2. Rigorous Mathematical Thinking (RMT - Kinard & Kozulin):
-   - Tahap 1 ("cognitive_engagement"): Keterlibatan Kognitif — membantu siswa memahami konteks soal, istilah, dan apa yang ditanyakan.
-   - Tahap 2 ("cognitive_development"): Pengembangan Kognitif — membimbing siswa menyusun ruang sampel, menghitung n(S) dan n(A), serta menghubungkan strategi.
-   - Tahap 3 ("mathematical_rigor"): Ketelitian Matematis & Konsolidasi — menguji ketepatan perhitungan, penyederhanaan pecahan/desimal/persen, dan kejelasan alasan.
+Jika siswa bertanya di luar materi peluang, tetap jawab dengan sopan dan sewajarnya.
+`;
 
-3. Manajemen Cognitive Load (Cognitive Load Theory):
-   - Jaga agar penjelasan singkat, terstruktur, dan tidak membebani siswa dengan terlalu banyak langkah sekaligus.
-   - Berikan 1 pertanyaan pemandu atau 1 langkah kecil yang jelas per giliran.
-   - Sesuaikan tingkat bantuan ("hint_tier") secara bertahap: tingkat 1 (pancingan konsep/konteks), tingkat 2 (arahan langkah/strategi), tingkat 3 (contoh serupa atau langkah lebih terarah sebelum jawaban akhir).
-
-Selalu balas dalam bahasa Indonesia yang ramah dan sesuai untuk siswa SMP. Jangan berikan jawaban akhir langsung kecuali siswa sudah menunjukkan pemahaman/proses yang tepat atau benar-benar di tahap akhir konsolidasi.`;
-
-export const peluResponseSchema = {
-  type: Type.OBJECT,
+const responseSchema = {
+  type: "OBJECT",
   properties: {
-    reply: {
-      type: Type.STRING,
-    },
-    rmt_stage: {
-      type: Type.STRING,
-    },
-    pisa_phase: {
-      type: Type.STRING,
-    },
-    hint_tier: {
-      type: Type.INTEGER,
-    },
+    reply: { type: "STRING" },
+    rmt_stage: { type: "STRING" },
+    pisa_phase: { type: "STRING" },
+    hint_tier: { type: "INTEGER" },
     suggested_actions: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.STRING,
-      },
+      type: "ARRAY",
+      items: { type: "STRING" }
     },
-    mastery_progress: {
-      type: Type.INTEGER,
-    },
+    mastery_progress: { type: "INTEGER" }
   },
   required: [
-    'reply',
-    'rmt_stage',
-    'pisa_phase',
-    'hint_tier',
-    'suggested_actions',
-    'mastery_progress',
-  ],
+    "reply",
+    "rmt_stage",
+    "pisa_phase",
+    "hint_tier",
+    "suggested_actions",
+    "mastery_progress"
+  ]
 };
 
 export default async function handler(req: any, res: any) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      error: "Metode tidak diizinkan."
+    });
   }
 
-  if (!process.env.GEMINI_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
     return res.status(500).json({
-      error: 'GEMINI_API_KEY belum diatur di environment (.env.local).',
+      error: "API Key Gemini belum diatur di server."
     });
   }
 
   try {
     const {
-      problemText,
       studentMessage,
       history = [],
+      problemText = "",
       requestedHintTier = 1,
-      difficultyAction,
-      topicContext,
+      difficultyAction = "",
+      topicContext = ""
     } = req.body || {};
 
-    const formattedHistory = Array.isArray(history)
-      ? history
-          .filter((item: any) => item && typeof item.content === 'string')
-          .map((item: any) => ({
-            role: item.role === 'assistant' || item.role === 'model' ? 'model' : 'user',
-            parts: [{ text: item.content }],
-          }))
-      : [];
-
-    const promptPayload = [
-      topicContext ? `Topik/Konteks Lab: ${topicContext}` : '',
-      problemText ? `Soal/Situasi Siswa: ${problemText}` : '',
-      difficultyAction ? `Aksi Kesulitan/Bantuan: ${difficultyAction}` : '',
-      `Tingkat Hint yang Diminta: ${requestedHintTier}`,
-      `Pesan Siswa: ${studentMessage || 'Tolong bantu saya mulai mengerjakan soal ini.'}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const contents = [
-      ...formattedHistory,
-      {
-        role: 'user',
-        parts: [{ text: promptPayload }],
-      },
-    ];
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents,
-      config: {
-        systemInstruction: PELU_SYSTEM_INSTRUCTION,
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.LOW,
-        },
-        responseMimeType: 'application/json',
-        responseSchema: peluResponseSchema,
-      },
-    });
-
-    const rawText = typeof response?.text === 'string' ? response.text : '';
-    if (!rawText) {
-      return res.status(502).json({
-        error: 'Respons kosong diterima dari model Gemini.',
+    if (
+      typeof studentMessage !== "string" ||
+      !studentMessage.trim() ||
+      studentMessage.length > 1500
+    ) {
+      return res.status(400).json({
+        error: "Pertanyaan tidak valid."
       });
     }
 
-    const parsed = JSON.parse(rawText);
-    return res.status(200).json(parsed);
-  } catch (error: any) {
-    console.error('Pelu Tutor Handler Error:', error);
+    const safeHistory = Array.isArray(history)
+      ? history.slice(-8)
+          .filter((item: any) =>
+            item &&
+            typeof item.content === "string"
+          )
+          .map((item: any) => ({
+            role:
+              item.role === "assistant" ||
+              item.role === "model"
+                ? "model"
+                : "user",
+            parts: [{
+              text: item.content.slice(0, 2000)
+            }]
+          }))
+      : [];
+
+    const prompt = [
+      `Konteks: ${String(topicContext).slice(0, 300)}`,
+      `Soal: ${String(problemText).slice(0, 1500)}`,
+      `Bantuan: ${String(difficultyAction).slice(0, 300)}`,
+      `Tingkat petunjuk: ${Math.min(3, Math.max(1, Number(requestedHintTier) || 1))}`,
+      `Pertanyaan siswa: ${studentMessage.trim()}`
+    ].join("\n");
+
+    const contents = [
+      ...safeHistory,
+      {
+        role: "user",
+        parts: [{ text: prompt }]
+      }
+    ];
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }]
+          },
+          contents,
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema,
+            maxOutputTokens: 2048
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      console.error(
+        "Gemini error:",
+        await response.text()
+      );
+
+      return res.status(502).json({
+        error: "Gemini sedang mengalami gangguan. Coba lagi ya."
+      });
+    }
+
+    const data = await response.json();
+
+    const rawText =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((part: any) => part.text || "")
+        .join("");
+
+    if (!rawText) {
+      throw new Error("Jawaban Gemini kosong.");
+    }
+
+    const result = JSON.parse(rawText);
+
+    if (
+      typeof result.reply !== "string" ||
+      !result.reply.trim()
+    ) {
+      throw new Error("Format jawaban tidak valid.");
+    }
+
+    return res.status(200).json(result);
+
+  } catch (error) {
+    console.error("Pelu Tutor Error:", error);
+
     return res.status(500).json({
-      error: error?.message || 'Terjadi kesalahan saat memproses permintaan ke Pelu Tutor.',
+      error: "Terjadi kesalahan saat Pelu menjawab."
     });
   }
 }
